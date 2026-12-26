@@ -68,3 +68,6 @@ Tests:
 - No liveness detection, so a printed photo or phone screen can fool it.
   Do not use it for access control.
 - The pretrained InsightFace models are for non-commercial research use only.
+
+
+Author: Dhruv Galani, TU Chemnitz
