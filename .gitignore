@@ -1,0 +1,6 @@
+data/
+eval_data/
+*.npz
+__pycache__/
+.venv/
+.pytest_cache/
