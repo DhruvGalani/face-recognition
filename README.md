@@ -36,3 +36,6 @@ Fill in after running on your own data.
 - No liveness detection: a printed photo or a phone screen can fool it.
   Do not use it for access control.
 - The pretrained InsightFace models are for non-commercial research use only.
+
+
+**Author:** Dhruv Galani, TU Chemnitz
