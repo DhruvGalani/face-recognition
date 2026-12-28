@@ -9,7 +9,7 @@ erkennen. Nicht registrierte Personen werden als `Unbekannt` angezeigt.
 
 ## Funktionen
 
-- Geführte Registrierung per Kamera: vorne, links, rechts, oben und unten
+- Automatische Registrierung per Kamera ohne Knopfdruck: vorne, links, rechts, oben und unten
 - Automatische Prüfung der Kopfhaltung anhand der Gesichtspunkte
 - Erkennung mehrerer Gesichter mit Ähnlichkeitswert
 - Einstellbarer Schwellenwert

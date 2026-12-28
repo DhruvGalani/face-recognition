@@ -5,11 +5,11 @@ Anyone not registered is shown as `Unknown`.
 
 [Deutsche Version](README.de.md)
 
-**Live demo:** https://face-recognition-dhruv.streamlit.app/
+**Live demo:** PASTE_YOUR_STREAMLIT_LINK_HERE
 
 ## Features
 
-- Guided camera registration: front, left, right, up and down
+- Automatic camera registration, no button: front, left, right, up and down
 - Head position is checked automatically from the face keypoints
 - Interface in English and German
 - Recognize several faces in one image, with a similarity score for each
@@ -30,7 +30,7 @@ Python, InsightFace, ONNX Runtime, OpenCV, NumPy, Streamlit, pytest
 
 ## Run locally
 
-    git clone <your-repo-url>
+    git clone https://github.com/DhruvGalani/face-recognition
     cd face-recognition
     python -m venv .venv
     source .venv/bin/activate      # Windows: .venv\Scripts\activate
@@ -61,6 +61,8 @@ Tests:
     live.py           real-time webcam recognition
     evaluate.py       error rates at different thresholds
     facerec/engine.py detection, embeddings, matching
+    facerec/autocam/  live camera in the browser
+    facerec/camera.py connects the camera to Python
     facerec/pose.py   head position and guided registration
     facerec/i18n.py   English and German text
     tests/            pytest tests

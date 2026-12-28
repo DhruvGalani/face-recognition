@@ -1,7 +1,8 @@
-"""Streamlit app: camera-only registration and recognition, English and German."""
+"""Streamlit app: automatic camera registration and recognition, English and German."""
 import streamlit as st
 
-from facerec.engine import DEFAULT_THRESHOLD, FaceDB, FaceEngine, annotate, read_image
+from facerec.camera import new_frame, show_camera
+from facerec.engine import DEFAULT_THRESHOLD, FaceDB, FaceEngine
 from facerec.i18n import TEXT
 from facerec.pose import STEPS, Enrollment
 
@@ -21,7 +22,8 @@ def load_engine():
 def reset_enrollment():
     state.enrollment = Enrollment()
     state.enrollment_name = None
-    state.round = state.get("round", 0) + 1  # new camera widget, old photo gone
+    state.round = state.get("round", 0) + 1  # new camera, old frames dropped
+    state.hint = None
 
 
 with st.spinner(t["loading"]):
@@ -37,11 +39,76 @@ st.title(t["title"])
 st.caption(t["caption"])
 threshold = st.sidebar.slider(t["threshold"], 0.20, 0.70, DEFAULT_THRESHOLD, 0.01,
                               help=t["threshold_help"], key=f"threshold_{language}")
-register, recognize, manage = st.tabs([t["register"], t["recognize"], t["manage"]])
+# Not st.tabs: only the visible page may use the camera.
+page = st.radio("page", ["register", "recognize", "manage"], horizontal=True,
+                format_func=t.get, label_visibility="collapsed", key=f"page_{language}",
+                index=["register", "recognize", "manage"].index(state.get("page", "register")))
+state.page = page
 
-with register:
-    name = st.text_input(t["name"], key="name").strip()
-    consent = st.checkbox(t["consent"], key="consent")
+
+@st.fragment
+def register_camera(name):
+    """Capture automatically each time the head is in the requested position."""
+    key = f"register_camera_{state.round}"
+    enrollment = state.enrollment
+    image = new_frame(key)
+    if image is not None:
+        faces = engine.detect(image)
+        if len(faces) != 1:
+            state.hint = ("one_face", len(faces))
+        else:
+            problem = enrollment.add(faces[0].kps, faces[0].embedding)
+            # A wrong head position is normal while moving: just keep watching.
+            state.hint = ("person", 1) if problem == "person" else None
+            if not problem:
+                state.enrollment_name = name
+        if enrollment.step is None:
+            for embedding in enrollment.embeddings:
+                db.add(name, embedding)
+            state.saved_name = name
+            reset_enrollment()
+            # New keys give an empty name and consent box for the next person.
+            state.person = state.get("person", 0) + 1
+            st.rerun()
+
+    done, step = len(enrollment.embeddings), enrollment.step
+    st.progress(done / len(STEPS), text=t["step"].format(n=done + 1, total=len(STEPS)))
+    st.subheader(t[step])
+    if state.hint:
+        st.warning(t[state.hint[0]].format(n=state.hint[1]))
+    show_camera(key, t["camera_error"])
+    if done and st.button(t["restart"]):
+        reset_enrollment()
+        st.rerun()
+
+
+@st.fragment
+def recognize_camera():
+    key = "recognize_camera"
+    image = new_frame(key)
+    if image is not None:
+        boxes, lines = [], []
+        for face in engine.detect(image):
+            who, score = db.identify(face.embedding, threshold)
+            known = who != "Unknown"
+            who = who if known else t["unknown"]
+            boxes.append([*(int(v) for v in face.box), f"{who} {score:.2f}", known])
+            lines.append(f"**{who}** ({t['similarity']} {score:.2f})")
+        state.result = (boxes, lines)
+    boxes, lines = state.get("result", ([], None))
+    show_camera(key, t["camera_error"], boxes, interval=900)
+    if lines == []:
+        st.warning(t["no_face"])
+    for line in lines or []:
+        st.write(line)
+
+
+if page != "recognize":
+    state.pop("result", None)
+
+if page == "register":
+    name = st.text_input(t["name"], key=f"name_{state.get('person', 0)}").strip()
+    consent = st.checkbox(t["consent"], key=f"consent_{state.get('person', 0)}")
     if state.get("saved_name"):
         st.success(t["saved"].format(name=state.pop("saved_name")))
 
@@ -54,50 +121,15 @@ with register:
     elif name.lower() in ("unknown", "unbekannt") or not name.isascii():
         st.error(t["bad_name"])
     else:
-        enrollment = state.enrollment
-        done, step = len(enrollment.embeddings), enrollment.step
-        st.progress(done / len(STEPS), text=t["step"].format(n=done + 1, total=len(STEPS)))
-        st.subheader(t[step])
-        shot = st.camera_input(t["take"], key=f"reg_{state.round}_{done}")
-        if shot:
-            image = read_image(shot.getvalue())
-            faces = engine.detect(image) if image is not None else []
-            if len(faces) != 1:
-                st.warning(t["one_face"].format(n=len(faces)))
-            else:
-                problem = enrollment.add(faces[0].kps, faces[0].embedding)
-                if problem:
-                    st.warning(t[problem])
-                else:
-                    state.enrollment_name = name
-                    if enrollment.step is None:
-                        for embedding in enrollment.embeddings:
-                            db.add(name, embedding)
-                        state.saved_name = name
-                        reset_enrollment()
-                        # Clear the consent box for the next person.
-                        del state["consent"], state["name"]
-                    st.rerun()
-        if done and st.button(t["restart"]):
-            reset_enrollment()
-            st.rerun()
+        register_camera(name)
 
-with recognize:
+elif page == "recognize":
     if not db.names:
         st.info(t["register_first"])
     else:
-        shot = st.camera_input(t["take"], key="recognize_camera")
-        image = read_image(shot.getvalue()) if shot else None
-        if image is not None:
-            out, results = annotate(image, engine, db, threshold, t["unknown"])
-            st.image(out, channels="BGR")
-            if not results:
-                st.warning(t["no_face"])
-            for who, score in results:
-                who = t["unknown"] if who == "Unknown" else who
-                st.write(f"**{who}** ({t['similarity']} {score:.2f})")
+        recognize_camera()
 
-with manage:
+else:
     people = db.people()
     if not people:
         st.write(t["nobody"])
