@@ -8,10 +8,13 @@ from facerec.pose import STEPS, Enrollment
 
 st.set_page_config(page_title="Face Recognition System")
 
-language = st.sidebar.radio("Language / Sprache", ["en", "de"], horizontal=True,
-                            format_func={"en": "English", "de": "Deutsch"}.get)
-t = TEXT[language]
 state = st.session_state
+if "lang" not in state:
+    state["lang"] = "de" if st.query_params.get("lang") == "de" else "en"
+language = st.sidebar.radio("Language / Sprache", ["en", "de"], key="lang", horizontal=True,
+                            format_func={"en": "English", "de": "Deutsch"}.get)
+st.query_params["lang"] = language
+t = TEXT[language]
 
 
 @st.cache_resource(show_spinner=False)
