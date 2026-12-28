@@ -5,7 +5,7 @@ erkennen. Nicht registrierte Personen werden als `Unbekannt` angezeigt.
 
 [English version](README.md)
 
-**Live-Demo:** PASTE_YOUR_STREAMLIT_LINK_HERE
+**Live-Demo:** https://face-recognition-dhruv.streamlit.app/
 
 ## Funktionen
 
