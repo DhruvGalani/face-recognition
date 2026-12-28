@@ -3,11 +3,15 @@
 A web app and webcam tool that detects faces and recognizes registered people.
 Anyone not registered is shown as `Unknown`.
 
-**Live demo:** https://face-recognition-dhruv.streamlit.app/
+[Deutsche Version](README.de.md)
+
+**Live demo:** PASTE_YOUR_STREAMLIT_LINK_HERE
 
 ## Features
 
-- Register a person from uploaded photos or a camera snapshot
+- Guided camera registration: front, left, right, up and down
+- Head position is checked automatically from the face keypoints
+- Interface in English and German
 - Recognize several faces in one image, with a similarity score for each
 - Adjustable match threshold
 - Real-time webcam recognition (local, `live.py`)
@@ -37,8 +41,8 @@ The first run downloads the model (about 280 MB).
 
 Webcam mode:
 
-    python register.py NAME photo1.jpg photo2.jpg
-    python live.py                 # press q to quit
+    python live.py --register NAME     # move your head as asked
+    python live.py --lang de           # recognize, press q to quit
 
 Tests:
 
@@ -55,9 +59,10 @@ Tests:
 
     app.py            Streamlit web app
     live.py           real-time webcam recognition
-    register.py       register faces for live.py
     evaluate.py       error rates at different thresholds
     facerec/engine.py detection, embeddings, matching
+    facerec/pose.py   head position and guided registration
+    facerec/i18n.py   English and German text
     tests/            pytest tests
 
 ## Privacy and limitations
@@ -68,6 +73,3 @@ Tests:
 - No liveness detection, so a printed photo or phone screen can fool it.
   Do not use it for access control.
 - The pretrained InsightFace models are for non-commercial research use only.
-
-
-Author: Dhruv Galani, TU Chemnitz
