@@ -5,7 +5,7 @@ Anyone not registered is shown as `Unknown`.
 
 [Deutsche Version](README.de.md)
 
-**Live demo:** https://face-recognition-dhruv.streamlit.app/
+**Live demo:** https://face-recognition-dhruv.streamlit.app/?lang=en
 
 ## Features
 
